@@ -13,7 +13,8 @@
   },
   "language": {
     "en": "English",
-    "es": "Spanish"
+    "es": "Spanish",
+    "nah": "Nahuatl"
   },
   "hero": {
     "eyebrow": "Your health, with more clarity",
@@ -229,6 +230,10 @@
     "updateDescription": "When you save, we'll prepare a guide using the latest information. Leave anything you don't know blank.",
     "saveUpdate": "Save and view guide",
     "updateError": "We couldn't save the details or prepare the guide. Please try again.",
+    "preparingTitle": "We're preparing your guide",
+    "preparingText": "Your details are being saved while the models calculate your results. This may take a little while; keep this window open.",
+    "preparingButton": "Calculating…",
+    "generationFailed": "The guide is taking longer than expected. Your changes may have been saved; you can try again here without reloading the page.",
     "updated": "Done. Your updated guide is ready.",
     "reused": "Your details haven't changed, so we kept the previous guide and refreshed its viewed date.",
     "deleteProfile": "Delete profile",

@@ -564,12 +564,22 @@ export function ProfileEditor({ mode, profile, saving, error, t, onClose, onSubm
             type="button"
             className="profile-modal-close"
             aria-label={t.panel.close}
+            disabled={saving}
             onClick={onClose}
           >
             ×
           </button>
         </div>
-        <form className="profile-form" noValidate onSubmit={handleSubmit}>
+        {isHealthUpdate && saving && (
+          <div className="health-guide-loading" role="status" aria-live="polite">
+            <span className="health-guide-spinner" aria-hidden="true" />
+            <span>
+              <strong>{t.results.preparingTitle}</strong>
+              <small>{t.results.preparingText}</small>
+            </span>
+          </div>
+        )}
+        <form className="profile-form" noValidate onSubmit={handleSubmit} aria-busy={isHealthUpdate && saving}>
           {!isHealthUpdate && <div className="profile-form-grid profile-name-grid">
             <ProfileTextField
               field="name"
@@ -680,7 +690,7 @@ export function ProfileEditor({ mode, profile, saving, error, t, onClose, onSubm
               disabled={saving}
             >
               {saving
-                ? t.panel.saving
+                ? isHealthUpdate ? t.results.preparingButton : t.panel.saving
                   : isCreate
                   ? t.panel.saveProfile
                   : isHealthUpdate

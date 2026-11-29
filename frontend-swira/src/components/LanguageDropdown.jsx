@@ -7,6 +7,7 @@ export function LanguageDropdown({ lang, changeLanguage, t }) {
   const options = [
     { value: "es", label: t.language.es },
     { value: "en", label: t.language.en },
+    { value: "nah", label: t.language.nah },
   ];
 
   const currentOption = options.find((opt) => opt.value === lang) || options[0];

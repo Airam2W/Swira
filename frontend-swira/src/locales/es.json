@@ -13,7 +13,8 @@
   },
   "language": {
     "en": "Inglés",
-    "es": "Español"
+    "es": "Español",
+    "nah": "Náhuatl"
   },
   "hero": {
     "eyebrow": "Tu salud, con más claridad",
@@ -229,6 +230,10 @@
     "updateDescription": "Al guardar, prepararemos una guía con la información más reciente. Puedes dejar en blanco lo que no tengas.",
     "saveUpdate": "Guardar y ver guía",
     "updateError": "No pudimos guardar los datos o preparar la guía. Inténtalo de nuevo.",
+    "preparingTitle": "Estamos preparando tu guía",
+    "preparingText": "Tus datos se están guardando y los modelos están calculando los resultados. Puede tardar un poco; mantén esta ventana abierta.",
+    "preparingButton": "Calculando…",
+    "generationFailed": "La guía tardó más de lo esperado. Tus cambios podrían haberse guardado; puedes volver a intentarlo aquí, sin recargar la página.",
     "updated": "Listo. Ya puedes consultar la guía actualizada.",
     "reused": "Tus datos no cambiaron; conservamos la guía anterior y actualizamos la fecha de consulta.",
     "deleteProfile": "Borrar perfil",

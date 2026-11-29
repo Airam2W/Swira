@@ -10,7 +10,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-En Render, configura como raíz del servicio `backend-swira/AI`, instala `pip install -r requirements.txt` y usa `gunicorn --bind 0.0.0.0:$PORT app:app`. Configura `JWT_SECRET` idéntico al de NestJS y `AI_ALLOWED_ORIGINS` con el dominio del frontend. El endpoint público `GET /health` responde 200 y envía `X-Health-Status: healthy`.
+En Render, configura como raíz del servicio `backend-swira/AI`, instala `pip install -r requirements.txt` y usa `gunicorn --bind 0.0.0.0:$PORT --timeout 210 --graceful-timeout 30 app:app`. Configura `JWT_SECRET` idéntico al de NestJS y `AI_ALLOWED_ORIGINS` con el dominio del frontend. El endpoint público `GET /health` responde 200 y envía `X-Health-Status: healthy`.
 
 ## Rutas protegidas
 

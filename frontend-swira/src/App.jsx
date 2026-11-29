@@ -3,11 +3,12 @@ import "./App.css";
 import "./pages/ProfilesPage.css";
 import es from "./locales/es.json";
 import en from "./locales/en.json";
+import nah from "./locales/nah.json";
 import { LanguageDropdown } from "./components/LanguageDropdown.jsx";
 import { ProfilesPage } from "./pages/ProfilesPage.jsx";
 import { ResultsPage } from "./pages/ResultsPage.jsx";
 
-const messages = { es, en };
+const messages = { es, en, nah };
 const appBase = import.meta.env.BASE_URL.replace(/\/$/, "");
 const apiUrl = (
   import.meta.env.VITE_BACKEND_URL || "http://localhost:3000"

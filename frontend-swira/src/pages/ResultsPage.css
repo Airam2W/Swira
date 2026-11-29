@@ -215,6 +215,31 @@
 .results-message { max-width: 560px; }
 .results-loading { border: 0; box-shadow: none; background: transparent; color: #71867e; font-size: 12px; }
 
+.health-guide-loading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 16px 0 2px;
+  padding: 14px 16px;
+  border: 1px solid #cce8dc;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #eff9f3, #f2f8fc);
+  color: #37685a;
+}
+.profile-form[aria-busy="true"] { cursor: progress; }
+.health-guide-loading > span:last-child { display: grid; gap: 4px; }
+.health-guide-loading strong { font: 700 12px 'Manrope', sans-serif; }
+.health-guide-loading small { color: #607c71; font-size: 10px; line-height: 1.55; }
+.health-guide-spinner {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 3px solid #d5ebe0;
+  border-top-color: #328c75;
+  border-radius: 50%;
+  animation: guide-spin .8s linear infinite;
+}
+
 @media (max-width: 700px) {
   .results-main { width: min(100% - 28px, 560px); padding-top: 17px; }
   .results-welcome { align-items: flex-start; flex-direction: column; gap: 15px; padding: 18px 0 20px; }
@@ -232,14 +257,17 @@
   .results-actions .profile-button { min-height: 40px; padding: 9px; font-size: 10px; }
   .results-history-list li { font-size: 9px; }
   .clinical-chart-label { font-size: 9px; }
+  .health-guide-loading { align-items: flex-start; padding: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .result-score-track > span, .clinical-chart-track > span { transition: none; }
-  .results-section, .result-score-card { animation: none; }
+  .results-section, .result-score-card, .health-guide-spinner { animation: none; }
 }
 
 @keyframes result-enter {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes guide-spin { to { transform: rotate(360deg); } }

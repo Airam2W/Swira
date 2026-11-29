@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PanelHeader, ProfileEditor } from "./ProfilesPage.jsx";
 import { numericFields, selectFields } from "./profileFields.js";
+import { translateGuideText } from "./guideTranslations.js";
 import "./ResultsPage.css";
 
 function displayName(profile) {
@@ -14,6 +15,45 @@ function formatDate(value, lang) {
   return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-MX", {
     dateStyle: "medium", timeStyle: "short",
   }).format(date);
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function fetchWithTransientRetry(url, options) {
+  const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(url, options);
+      if (!retryableStatuses.has(response.status) || attempt === 1) return response;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+    await wait(1800);
+  }
+  throw new Error("The request could not be completed.");
+}
+
+async function waitForGuide(apiUrl, profileId, onSessionExpired) {
+  const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
+  while (true) {
+    try {
+      const response = await fetch(`${apiUrl}/profiles/${profileId}/guides`, {
+        method: "POST", credentials: "include",
+      });
+      if (response.status === 401) {
+        onSessionExpired();
+        return null;
+      }
+      if (response.ok) return await response.json();
+      if (!retryableStatuses.has(response.status)) return { failed: true };
+    } catch {
+      // A slow AI service or temporary network interruption should keep the
+      // preparation state visible and retry automatically.
+    }
+    await wait(3000);
+  }
 }
 
 function RiskCard({ title, value, icon, t }) {
@@ -52,7 +92,7 @@ function ClinicalChart({ data, t }) {
           <div className="clinical-chart-row" role="listitem" key={item.label}>
             <div className="clinical-chart-label">
               <span>{item.label}</span>
-              <strong>{item.value === null || item.value === undefined ? t.results.noData : `${item.value} ${item.unit ?? ""}`}</strong>
+              <strong>{item.value === null || item.value === undefined ? t.results.noData : `${item.value === "Sin dato" ? t.results.noData : item.value} ${item.unit ?? ""}`}</strong>
             </div>
             <div className="clinical-chart-track" aria-hidden="true">
               <span className={`impact-${level}`} style={{ width: `${barWidth}%` }} />
@@ -110,7 +150,7 @@ export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, 
     try {
       const [profileResponse, guideResponse] = await Promise.all([
         fetch(`${apiUrl}/profiles/${profileId}`, { credentials: "include" }),
-        fetch(`${apiUrl}/profiles/${profileId}/guides`, { method: "POST", credentials: "include" }),
+        fetchWithTransientRetry(`${apiUrl}/profiles/${profileId}/guides`, { method: "POST", credentials: "include" }),
       ]);
       if (profileResponse.status === 401 || guideResponse.status === 401) {
         onSessionExpired();
@@ -147,22 +187,48 @@ export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, 
       const value = raw[field] ?? "";
       payload[field] = !value ? null : kind === "yesNo" ? value === "true" : value;
     }
+    const refreshSavedProfile = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/profiles/${profileId}`, { credentials: "include" });
+        if (response.status === 401) { onSessionExpired(); return; }
+        if (response.ok) setProfile(await response.json());
+      } catch {
+        // The form remains available so the user can retry without reloading the page.
+      }
+    };
     try {
-      const response = await fetch(`${apiUrl}/profiles/${profileId}/health-data`, {
+      const response = await fetchWithTransientRetry(`${apiUrl}/profiles/${profileId}/health-data`, {
         method: "PATCH", credentials: "include",
         headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
       if (response.status === 401) { onSessionExpired(); return; }
-      if (!response.ok) throw new Error(t.results.updateError);
-      const data = await response.json();
-      setProfile(data.profile ?? profile);
+      if (!response.ok) {
+        await refreshSavedProfile();
+        setError(response.status >= 500 ? t.results.generationFailed : t.results.updateError);
+        return;
+      }
+      const savedProfile = await response.json();
+      setProfile(savedProfile ?? profile);
+      setGuide(null);
+      setError("");
+      setNotice("");
+      setEditorOpen(false);
+      setLoading(true);
+      const data = await waitForGuide(apiUrl, profileId, onSessionExpired);
+      if (data?.failed) {
+        setError(t.results.generationFailed);
+        return;
+      }
+      if (!data) return;
+      setProfile(data.profile ?? savedProfile ?? profile);
       setGuide(data.guide ?? null);
       setHistory(data.history ?? []);
-      setEditorOpen(false);
       setNotice(data.reused ? t.results.reused : t.results.updated);
     } catch {
-      setError(t.results.updateError);
+      await refreshSavedProfile();
+      setError(t.results.generationFailed);
     } finally {
+      setLoading(false);
       setSaving(false);
     }
   }
@@ -223,16 +289,16 @@ export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, 
                 <p className="results-date">{t.results.lastUpdated}: <time dateTime={guide.refreshedAt}>{formatDate(guide.refreshedAt, lang)}</time></p>
                 <section className="results-section results-summary">
                   <span className="results-section-icon" aria-hidden="true">📊</span>
-                  <div><h2>{t.results.summaryTitle}</h2><p>{guide.summary || t.results.noSummary}</p></div>
+                  <div><h2>{t.results.summaryTitle}</h2><p>{translateGuideText(guide.summary || t.results.noSummary, lang)}</p></div>
                 </section>
                 <section className="results-content-grid">
                   <article className="results-section results-explanations">
                     <h2>{t.results.explanationsTitle}</h2>
-                    {guide.explanations?.length ? <ul className="results-copy-list">{guide.explanations.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul> : <p className="results-muted">{t.results.noExplanations}</p>}
+                    {guide.explanations?.length ? <ul className="results-copy-list">{guide.explanations.map((item, index) => <li key={`${index}-${item}`}>{translateGuideText(item, lang)}</li>)}</ul> : <p className="results-muted">{t.results.noExplanations}</p>}
                   </article>
                   <article className="results-section results-recommendations">
                     <h2>{t.results.recommendationsTitle}</h2>
-                    {guide.recommendations?.length ? <ul className="results-copy-list">{guide.recommendations.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul> : <p className="results-muted">{t.results.noRecommendations}</p>}
+                    {guide.recommendations?.length ? <ul className="results-copy-list">{guide.recommendations.map((item, index) => <li key={`${index}-${item}`}>{translateGuideText(item, lang)}</li>)}</ul> : <p className="results-muted">{t.results.noRecommendations}</p>}
                   </article>
                 </section>
                 <section className="results-section">
@@ -258,7 +324,7 @@ export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, 
           </>
         )}
       </main>
-      {editorOpen && profile && <ProfileEditor mode="health" profile={profile} saving={saving} error={error} t={t} onClose={() => !saving && setEditorOpen(false)} onSubmit={saveHealthData} />}
+      {editorOpen && profile && <ProfileEditor key={`${profile._id}-${profile.updatedAt ?? ""}`} mode="health" profile={profile} saving={saving} error={error} t={t} onClose={() => !saving && setEditorOpen(false)} onSubmit={saveHealthData} />}
       {deleteOpen && <div className="profile-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setDeleteOpen(false); }}>
         <section className="profile-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="results-delete-title">
           <h2 id="results-delete-title">{t.results.deleteTitle.replace("{name}", displayName(profile))}</h2>

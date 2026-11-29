@@ -86,7 +86,7 @@ export class ResultsService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(200_000),
       });
       const data = await response.json().catch(() => ({})) as Record<string, unknown>;
       if (!response.ok) {
