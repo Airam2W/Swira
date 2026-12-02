@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LanguageDropdown } from "../components/LanguageDropdown.jsx";
+import { ThemeToggle } from "../components/ThemeToggle.jsx";
 import { numericFields, selectFields } from "./profileFields.js";
 
 function profileDisplayName(profile) {
@@ -67,6 +68,8 @@ export function ProfilesPage({
   lang,
   t,
   changeLanguage,
+  theme,
+  onToggleTheme,
   onSignOut,
   onNavigate,
   onSessionExpired,
@@ -219,6 +222,8 @@ export function ProfilesPage({
           lang={lang}
           t={t}
           changeLanguage={changeLanguage}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
           onSignOut={onSignOut}
           onNavigate={onNavigate}
         />
@@ -244,6 +249,8 @@ export function ProfilesPage({
         lang={lang}
         t={t}
         changeLanguage={changeLanguage}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
         onSignOut={onSignOut}
         onNavigate={onNavigate}
       />
@@ -308,9 +315,9 @@ export function ProfilesPage({
             </p>
           )}
           {loading ? (
-            <div className="profiles-empty-state">
-              <span className="loading-dot" />
-              <p>{t.panel.loading}</p>
+            <div className="profile-cards profile-card-skeletons" role="status" aria-label={t.panel.loading}>
+              <span className="sr-only">{t.panel.loading}</span>
+              {[0, 1, 2].map((item) => <article className="profile-card-skeleton" key={item} aria-hidden="true"><i /><i /><i /><i /></article>)}
             </div>
           ) : profiles.length === 0 ? (
             <div className="profiles-empty-state">
@@ -424,7 +431,7 @@ export function ProfilesPage({
   );
 }
 
-export function PanelHeader({ lang, t, changeLanguage, onSignOut, onNavigate }) {
+export function PanelHeader({ lang, t, changeLanguage, theme, onToggleTheme, onSignOut, onNavigate }) {
   return (
     <header className="profiles-header">
       <button
@@ -445,6 +452,7 @@ export function PanelHeader({ lang, t, changeLanguage, onSignOut, onNavigate }) 
       </button>
       <div className="profiles-header-right">
         <LanguageDropdown lang={lang} changeLanguage={changeLanguage} t={t} />
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} t={t} />
         {/* <span className="profiles-account">{user.name}</span> */}
         <button className="profiles-sign-out" onClick={onSignOut}>
           {t.nav.signOut}

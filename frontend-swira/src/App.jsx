@@ -5,6 +5,7 @@ import es from "./locales/es.json";
 import en from "./locales/en.json";
 import nah from "./locales/nah.json";
 import { LanguageDropdown } from "./components/LanguageDropdown.jsx";
+import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import { ProfilesPage } from "./pages/ProfilesPage.jsx";
 import { ResultsPage } from "./pages/ResultsPage.jsx";
 
@@ -92,6 +93,7 @@ function App() {
   const [lang, setLang] = useState(
     () => localStorage.getItem("swira-language") || "es",
   );
+  const [theme, setTheme] = useState(() => localStorage.getItem("swira-theme") === "dark" ? "dark" : "light");
   const [authMode, setAuthMode] = useState(() => new URLSearchParams(window.location.search).get("login") === "1" ? "login" : null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -146,6 +148,11 @@ function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("swira-theme", theme);
+  }, [theme]);
+
 // Dentro de tu componente (donde ya tienes el estado del menú móvil, ej. menuOpen / setMenuOpen):
 const headerRef = useRef(null);
 
@@ -176,6 +183,10 @@ useEffect(() => {
   function changeLanguage(value) {
     localStorage.setItem("swira-language", value);
     setLang(value);
+  }
+
+  function toggleTheme() {
+    setTheme((current) => current === "dark" ? "light" : "dark");
   }
 
   async function submitAuth(event) {
@@ -244,7 +255,12 @@ useEffect(() => {
 
   if (route.replace(/\/$/, "").endsWith("/panel")) {
     if (!authChecked || !user) {
-      return <div className="panel-loading" role="status">{t.panel.loading}</div>;
+      return <div className="panel-loading" role="status" aria-label={t.panel.loading}>
+        <ThemeToggle theme={theme} onToggle={toggleTheme} t={t} />
+        <span className="sr-only">{t.panel.loading}</span>
+        <div className="panel-loading-mark" aria-hidden="true">♡</div>
+        <div className="panel-loading-skeletons" aria-hidden="true"><i /><i /><i /></div>
+      </div>;
     }
     return (
       <ProfilesPage
@@ -253,6 +269,8 @@ useEffect(() => {
         lang={lang}
         t={t}
         changeLanguage={changeLanguage}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onSignOut={signOut}
         onNavigate={navigate}
         onSessionExpired={expireSession}
@@ -271,6 +289,8 @@ useEffect(() => {
         lang={lang}
         t={t}
         changeLanguage={changeLanguage}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onSignOut={signOut}
         onNavigate={navigate}
         onSessionExpired={expireSession}
@@ -279,7 +299,12 @@ useEffect(() => {
   }
 
   if (route.includes("/resultados/") && !authChecked) {
-    return <div className="panel-loading" role="status">{t.panel.loading}</div>;
+    return <div className="panel-loading" role="status" aria-label={t.panel.loading}>
+      <ThemeToggle theme={theme} onToggle={toggleTheme} t={t} />
+      <span className="sr-only">{t.panel.loading}</span>
+      <div className="panel-loading-mark" aria-hidden="true">♡</div>
+      <div className="panel-loading-skeletons" aria-hidden="true"><i /><i /><i /></div>
+    </div>;
   }
 
   return (
@@ -304,6 +329,7 @@ useEffect(() => {
         >
           <Icon name={menuOpen ? "close" : "menu"} />
         </button>
+        <ThemeToggle theme={theme} onToggle={toggleTheme} t={t} />
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`}>
           <a href="#como-funciona" onClick={() => setMenuOpen(false)}>
             {t.nav.how}

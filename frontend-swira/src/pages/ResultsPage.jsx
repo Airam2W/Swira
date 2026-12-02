@@ -133,7 +133,7 @@ function BehaviorChart({ data, t }) {
   );
 }
 
-export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, onSignOut, onNavigate, onSessionExpired }) {
+export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, theme, onToggleTheme, onSignOut, onNavigate, onSessionExpired }) {
   const [profile, setProfile] = useState(null);
   const [guide, setGuide] = useState(null);
   const [history, setHistory] = useState([]);
@@ -251,11 +251,17 @@ export function ResultsPage({ apiUrl, profileId, user, lang, t, changeLanguage, 
 
   return (
     <div className="profiles-app">
-      <PanelHeader user={user} lang={lang} t={t} changeLanguage={changeLanguage} onSignOut={onSignOut} onNavigate={onNavigate} />
+      <PanelHeader user={user} lang={lang} t={t} changeLanguage={changeLanguage} theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} onNavigate={onNavigate} />
       <main className="results-main">
         <button className="results-back" onClick={() => onNavigate("/panel")}>← {t.results.back}</button>
         {loading ? (
-          <section className="results-loading" role="status"><span className="loading-dot" /><p>{t.results.loading}</p></section>
+          <section className="results-loading" role="status" aria-label={t.results.loading}>
+            <span className="sr-only">{t.results.loading}</span>
+            <div className="results-skeleton-heading" aria-hidden="true"><i /><i /></div>
+            <div className="results-skeleton-score-grid" aria-hidden="true"><i /><i /></div>
+            <div className="results-skeleton-card" aria-hidden="true"><i /><i /><i /></div>
+            <div className="results-skeleton-content-grid" aria-hidden="true"><i /><i /></div>
+          </section>
         ) : error && !profile ? (
           <section className="results-message"><h1>{t.results.loadTitle}</h1><p>{error}</p><button className="profile-button profile-button-primary" onClick={loadResults}>{t.results.retry}</button></section>
         ) : (

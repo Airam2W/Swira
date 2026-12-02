@@ -1,4 +1,5 @@
 {
+  "theme": { "switchToLight": "Switch to light theme", "switchToDark": "Switch to dark theme" },
   "nav": {
     "how": "How it works",
     "privacy": "Privacy",

@@ -12,6 +12,7 @@
     color: #53746a;
     font: 500 14px 'DM Sans', sans-serif
 }
+.panel-loading > .theme-toggle { position: fixed; top: 18px; right: 18px; }
 
 .profiles-app {
     min-height: 100vh;
@@ -899,4 +900,25 @@
     .profile-confirm-modal {
         border-radius: 16px
     }
+}
+
+:root[data-theme="dark"] .profiles-app { background: #111c18; color: #dceae3; }
+:root[data-theme="dark"] .profiles-header, :root[data-theme="dark"] .profiles-footer, :root[data-theme="dark"] .profiles-list-section, :root[data-theme="dark"] .profile-card, :root[data-theme="dark"] .profile-editor-modal, :root[data-theme="dark"] .profile-confirm-modal, :root[data-theme="dark"] .results-placeholder { background: #1a2a25; border-color: #304b43; color: #dceae3; }
+:root[data-theme="dark"] .profiles-brand, :root[data-theme="dark"] .profiles-welcome h1, :root[data-theme="dark"] .profiles-list-heading h2, :root[data-theme="dark"] .profile-card-name h3, :root[data-theme="dark"] .profile-editor-heading h2, :root[data-theme="dark"] .profile-confirm-modal h2, :root[data-theme="dark"] .profile-field-group-heading h3, :root[data-theme="dark"] .results-placeholder h1 { color: #e5f1ec; }
+:root[data-theme="dark"] .profiles-welcome p, :root[data-theme="dark"] .profiles-list-heading p, :root[data-theme="dark"] .profile-card-name p, :root[data-theme="dark"] .profile-editor-heading p, :root[data-theme="dark"] .profile-field-group-heading p, :root[data-theme="dark"] .profile-form-disclaimer, :root[data-theme="dark"] .profiles-footer small, :root[data-theme="dark"] .results-placeholder p, :root[data-theme="dark"] .profile-medical-note { color: #a4b9b1; }
+:root[data-theme="dark"] .profile-avatar, :root[data-theme="dark"] .empty-profile-icon, :root[data-theme="dark"] .profile-modal-close { background: #254238; color: #83d6b7; }
+:root[data-theme="dark"] .profile-button-outline { background: #1a2a25; border-color: #49675b; color: #c8ddd3; }
+:root[data-theme="dark"] .profile-button-quiet:hover:not(:disabled) { background: #263d33; }
+:root[data-theme="dark"] .profile-search, :root[data-theme="dark"] .profile-field input, :root[data-theme="dark"] .profile-field select { background-color: #172720; border-color: #3a554a; color: #e1eee8; }
+:root[data-theme="dark"] .profile-field>span, :root[data-theme="dark"] .profile-confirm-modal>p:not(.profile-alert) { color: #c3d5cc; }
+:root[data-theme="dark"] .profile-field-group { background: #16241f; border-color: #304b43; }
+:root[data-theme="dark"] .profile-notice { background: #1e382d; border-color: #315b46; color: #a9ddbd; }
+:root[data-theme="dark"] .profile-alert { background: #3b2926; border-color: #68413b; color: #ffc1b4; }
+:root[data-theme="dark"] .panel-loading { background: #111c18; color: #dceae3; }
+:root[data-theme="dark"] .panel-loading-mark { background: #203a31; color: #83d6b7; }
+:root[data-theme="dark"] .profile-card-skeleton i, :root[data-theme="dark"] .panel-loading-skeletons i { background: linear-gradient(100deg, #263a32 25%, #344b41 43%, #263a32 62%); background-size: 300% 100%; }
+
+@media (max-width: 700px) {
+    .profiles-header-right { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .profiles-header-right .theme-toggle { width: 38px; height: 38px; }
 }

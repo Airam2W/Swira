@@ -1,4 +1,5 @@
 {
+  "theme": { "switchToLight": "Cambiar a tema claro", "switchToDark": "Cambiar a tema oscuro" },
   "nav": {
     "how": "Cómo funciona",
     "privacy": "Privacidad",

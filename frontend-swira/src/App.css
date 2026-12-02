@@ -1638,3 +1638,91 @@ select option,
         right: auto;
     }
 }
+
+/* Persistent theme controls and shared accessible animation primitives. */
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface, #fff);
+    color: var(--green);
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.theme-toggle:hover { transform: translateY(-1px); border-color: var(--green); }
+.theme-toggle:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 35%, transparent); outline-offset: 2px; }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.panel-loading-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 15px;
+    background: #e4f4ef;
+    color: #208c77;
+    font-size: 24px;
+    animation: swira-heartbeat 1.8s ease-in-out infinite;
+}
+.panel-loading-skeletons { display: grid; grid-template-columns: repeat(3, minmax(110px, 180px)); gap: 12px; }
+.panel-loading-skeletons i, .profile-card-skeleton i, .results-loading i { display: block; border-radius: 9px; background: linear-gradient(100deg, #e8f0ec 25%, #f7faf8 43%, #e8f0ec 62%); background-size: 300% 100%; animation: swira-shimmer 1.6s ease-in-out infinite; }
+.panel-loading-skeletons i { height: 94px; }
+.profile-card-skeletons { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.profile-card-skeleton { min-height: 168px; padding: 20px; display: grid; grid-template-columns: 42px 1fr; align-content: start; gap: 10px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface, #fff); }
+.profile-card-skeleton i:first-child { width: 42px; height: 42px; border-radius: 50%; grid-row: span 2; }
+.profile-card-skeleton i:nth-child(2) { width: 72%; height: 15px; }
+.profile-card-skeleton i:nth-child(3) { width: 48%; height: 11px; }
+.profile-card-skeleton i:nth-child(4) { grid-column: 1 / -1; width: 100%; height: 36px; margin-top: 17px; }
+
+@keyframes swira-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@keyframes swira-heartbeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.08); } 24% { transform: scale(1); } 36% { transform: scale(1.05); } 52% { transform: scale(1); } }
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e5f1ec;
+    --muted: #a4b9b1;
+    --green: #68c6a7;
+    --deep: #8cddbd;
+    --pale: #1d3932;
+    --line: #304b43;
+    --blue: #8fc3e2;
+    --surface: #1a2a25;
+    color: var(--ink);
+    background: #111c18;
+}
+:root[data-theme="dark"] body { background: #111c18; color: var(--ink); }
+:root[data-theme="dark"] .site-shell { color: var(--ink); background: #111c18; }
+:root[data-theme="dark"] .site-header { background: rgba(20, 34, 29, .94); border-color: #2b4039; }
+:root[data-theme="dark"] .brand, :root[data-theme="dark"] .hero h1, :root[data-theme="dark"] .section-heading h2, :root[data-theme="dark"] .about-section h2, :root[data-theme="dark"] .privacy-copy h2, :root[data-theme="dark"] .auth-modal h2 { color: #e5f1ec; }
+:root[data-theme="dark"] .main-nav>a, :root[data-theme="dark"] .nav-login, :root[data-theme="dark"] .hero-description, :root[data-theme="dark"] .hero-trust, :root[data-theme="dark"] .section-heading p, :root[data-theme="dark"] .step-card p, :root[data-theme="dark"] .privacy-copy>p, :root[data-theme="dark"] .privacy-copy li, :root[data-theme="dark"] .about-copy p, :root[data-theme="dark"] .auth-intro, :root[data-theme="dark"] .auth-switch, :root[data-theme="dark"] .auth-legal { color: #afc2ba; }
+:root[data-theme="dark"] .hero, :root[data-theme="dark"] .how-section, :root[data-theme="dark"] .about-section { background: #111c18; }
+:root[data-theme="dark"] .signal-strip, :root[data-theme="dark"] .privacy-section { background: #172721; }
+:root[data-theme="dark"] .health-card, :root[data-theme="dark"] .floating-note, :root[data-theme="dark"] .step-card, :root[data-theme="dark"] .privacy-caption, :root[data-theme="dark"] .auth-modal, :root[data-theme="dark"] .lang-menu { background: #1a2a25; border-color: #304b43; color: #e5f1ec; }
+:root[data-theme="dark"] .health-card h3, :root[data-theme="dark"] .card-label, :root[data-theme="dark"] .floating-note b, :root[data-theme="dark"] .step-card h3, :root[data-theme="dark"] .privacy-caption strong, :root[data-theme="dark"] .privacy-copy li strong { color: #dcebe4; }
+:root[data-theme="dark"] .privacy-visual { background: #20372e; }
+:root[data-theme="dark"] .privacy-orb { background: linear-gradient(145deg, #294238, #1b2d26); }
+:root[data-theme="dark"] .disclaimer { background: #2b2a20; border-color: #4d4934; }
+:root[data-theme="dark"] .disclaimer p { color: #d1c9a3; }
+:root[data-theme="dark"] .site-footer { background: #0e1714; border-color: #2b4039; color: #9bb1a8; }
+:root[data-theme="dark"] input, :root[data-theme="dark"] textarea, :root[data-theme="dark"] select, :root[data-theme="dark"] .lang-trigger { background-color: #172720; border-color: #3a554a; color: #e1eee8; }
+:root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder { color: #8da69b; }
+:root[data-theme="dark"] .lang-option { color: #d6e5de; }
+:root[data-theme="dark"] .lang-option:hover, :root[data-theme="dark"] .lang-option.is-selected { background: #263d33; }
+:root[data-theme="dark"] .modal-close { color: #d6e5de; }
+
+@media (max-width: 760px) {
+    .theme-toggle { width: 42px; height: 42px; }
+    .main-nav .theme-toggle { align-self: flex-start; }
+    .site-header > .theme-toggle { order: 2; margin-left: auto; margin-right: 5px; }
+    .site-header > .menu-toggle { order: 3; }
+    .panel-loading-skeletons { grid-template-columns: 1fr; width: min(80vw, 280px); }
+    .panel-loading-skeletons i { height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle, .panel-loading-mark, .panel-loading-skeletons i, .profile-card-skeleton i, .results-loading i { animation: none; transition: none; }
+}

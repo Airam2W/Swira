@@ -214,6 +214,17 @@
 .results-message p { max-width: 470px; margin: 0; color: #7d8e86; font-size: 12px; line-height: 1.75; }
 .results-message { max-width: 560px; }
 .results-loading { border: 0; box-shadow: none; background: transparent; color: #71867e; font-size: 12px; }
+.results-loading { width: 100%; padding: 22px 0; text-align: left; justify-items: stretch; }
+.results-skeleton-heading { display: grid; gap: 10px; margin-bottom: 18px; }
+.results-skeleton-heading i:first-child { width: min(44%, 310px); height: 25px; }
+.results-skeleton-heading i:last-child { width: min(28%, 190px); height: 12px; }
+.results-skeleton-score-grid, .results-skeleton-content-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.results-skeleton-score-grid i { height: 145px; border: 1px solid #e4ede8; }
+.results-skeleton-card { display: grid; gap: 12px; padding: 22px; margin-bottom: 14px; border: 1px solid #e4ede8; border-radius: 15px; background: #fff; }
+.results-skeleton-card i { height: 12px; }
+.results-skeleton-card i:first-child { width: 26%; height: 18px; margin-bottom: 4px; }
+.results-skeleton-card i:last-child { width: 70%; }
+.results-skeleton-content-grid i { height: 175px; border: 1px solid #e4ede8; border-radius: 15px; }
 
 .health-guide-loading {
   display: flex;
@@ -251,6 +262,9 @@
   .results-history-list li { grid-template-columns: 1fr 1fr; gap: 9px 12px; }
   .results-history-list time { grid-column: 1 / -1; }
   .results-date { justify-content: flex-start; flex-wrap: wrap; }
+  .results-skeleton-score-grid, .results-skeleton-content-grid { grid-template-columns: 1fr; }
+  .results-skeleton-score-grid i { height: 112px; }
+  .results-skeleton-content-grid i { height: 150px; }
 }
 
 @media (max-width: 420px) {
@@ -269,5 +283,22 @@
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+:root[data-theme="dark"] .results-main { color: #dceae3; }
+:root[data-theme="dark"] .results-welcome h1, :root[data-theme="dark"] .results-section h2, :root[data-theme="dark"] .results-chart-card h3 { color: #e5f1ec; }
+:root[data-theme="dark"] .results-welcome p, :root[data-theme="dark"] .results-section-heading p, :root[data-theme="dark"] .results-muted, :root[data-theme="dark"] .results-copy-list, :root[data-theme="dark"] .results-date { color: #aec2b9; }
+:root[data-theme="dark"] .result-score-card, :root[data-theme="dark"] .results-section, :root[data-theme="dark"] .results-empty-guide, :root[data-theme="dark"] .results-message, :root[data-theme="dark"] .results-chart-card, :root[data-theme="dark"] .results-history-list li { background: #1a2a25; border-color: #304b43; color: #dceae3; }
+:root[data-theme="dark"] .result-score-heading, :root[data-theme="dark"] .results-history-list time { color: #b7cbc1; }
+:root[data-theme="dark"] .result-score-card > strong, :root[data-theme="dark"] .results-history-list strong { color: #81d4b4; }
+:root[data-theme="dark"] .results-history-list li.is-latest { background: linear-gradient(100deg, #203b30, #1a2a25); border-color: #406650; }
+:root[data-theme="dark"] .results-delete-button { background: #3a2930; color: #f0aabd; border-color: #67404c; }
+:root[data-theme="dark"] .results-disclaimer { background: #2b2a20; border-color: #4d4934; }
+:root[data-theme="dark"] .results-disclaimer p { color: #d1c9a3; }
+:root[data-theme="dark"] .results-disclaimer strong { color: #ede1a5; }
+:root[data-theme="dark"] .health-guide-loading { background: linear-gradient(100deg, #20392f, #20343a); border-color: #3d6654; color: #c8e6d8; }
+:root[data-theme="dark"] .health-guide-loading small { color: #abc7b9; }
+:root[data-theme="dark"] .health-guide-spinner { border-color: #365647; border-top-color: #81d4b4; }
+:root[data-theme="dark"] .results-skeleton-score-grid i, :root[data-theme="dark"] .results-skeleton-card, :root[data-theme="dark"] .results-skeleton-content-grid i { background-color: #1a2a25; border-color: #304b43; }
+:root[data-theme="dark"] .results-loading i { background: linear-gradient(100deg, #263a32 25%, #344b41 43%, #263a32 62%); background-size: 300% 100%; }
 
 @keyframes guide-spin { to { transform: rotate(360deg); } }
