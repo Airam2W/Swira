@@ -170,6 +170,8 @@ export function ProfilesPage({
               ? t.panel.duplicate
               : response.status === 404
                 ? t.panel.profileNotFound
+                : response.status === 429
+                  ? t.panel.rateLimited
                 : t.panel.saveError,
         );
         return;

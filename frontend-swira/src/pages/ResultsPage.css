@@ -43,6 +43,7 @@
   align-items: center;
   gap: 9px;
   flex-wrap: wrap;
+  direction: rtl;
 }
 
 .results-delete-button {
@@ -50,6 +51,8 @@
   background: #fff1f4;
   color: #a54e69;
 }
+.results-pdf-button { color: #23745f; }
+.results-pdf-button > span { margin-right: 2px; font-size: 12px; font-weight: 700; }
 .results-delete-button:hover:not(:disabled) { background: #ffe5eb; border-color: #eab4c3; }
 .results-confirm-delete { border-color: #d77b91; background: #d77b91; color: #fff; }
 .results-confirm-delete:hover:not(:disabled) { background: #bd5d77; }
@@ -269,6 +272,8 @@
 
 @media (max-width: 420px) {
   .results-actions .profile-button { min-height: 40px; padding: 9px; font-size: 10px; }
+  .results-actions { direction: ltr; }
+  .results-pdf-button > span { font-size: 10px; }
   .results-history-list li { font-size: 9px; }
   .clinical-chart-label { font-size: 9px; }
   .health-guide-loading { align-items: flex-start; padding: 12px; }
@@ -292,6 +297,7 @@
 :root[data-theme="dark"] .result-score-card > strong, :root[data-theme="dark"] .results-history-list strong { color: #81d4b4; }
 :root[data-theme="dark"] .results-history-list li.is-latest { background: linear-gradient(100deg, #203b30, #1a2a25); border-color: #406650; }
 :root[data-theme="dark"] .results-delete-button { background: #3a2930; color: #f0aabd; border-color: #67404c; }
+:root[data-theme="dark"] .results-pdf-button { background: #1a2a25; color: #8cddbd; border-color: #49675b; }
 :root[data-theme="dark"] .results-disclaimer { background: #2b2a20; border-color: #4d4934; }
 :root[data-theme="dark"] .results-disclaimer p { color: #d1c9a3; }
 :root[data-theme="dark"] .results-disclaimer strong { color: #ede1a5; }
@@ -302,3 +308,16 @@
 :root[data-theme="dark"] .results-loading i { background: linear-gradient(100deg, #263a32 25%, #344b41 43%, #263a32 62%); background-size: 300% 100%; }
 
 @keyframes guide-spin { to { transform: rotate(360deg); } }
+
+.icon-spin {
+  animation: icon-spin 1s linear infinite;
+}
+
+@keyframes icon-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

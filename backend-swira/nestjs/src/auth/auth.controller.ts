@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Post,
   Req,
   Res,
@@ -22,7 +23,7 @@ export class AuthController {
     private readonly auth: AuthService,
     config: ConfigService,
   ) {
-    this.production = config.get<string>('NODE_ENV') === 'Production';
+    this.production = config.get<string>('NODE_ENV')?.toLowerCase() === 'production';
     const configured = config.get<string>('FRONTEND_URL') ?? 'http://localhost:5173';
     this.allowedOrigins = new Set(
       configured.split(',').map((origin) => this.normalizeOrigin(origin)).filter(Boolean),
@@ -57,6 +58,15 @@ export class AuthController {
     const user = await this.auth.authenticate(this.readCookie(req, COOKIE_NAME));
     if (!user) throw new UnauthorizedException('La sesión no está activa.');
     return { user };
+  }
+
+  @Get('gmail-token')
+  @Header('Cache-Control', 'no-store')
+  async gmailToken(@Req() req: Request) {
+    this.assertOrigin(req);
+    const user = await this.auth.authenticate(this.readCookie(req, COOKIE_NAME));
+    if (!user) throw new UnauthorizedException('Inicia sesión para continuar.');
+    return { token: this.auth.createGmailToken(user) };
   }
 
   private setCookie(res: Response, token: string) {

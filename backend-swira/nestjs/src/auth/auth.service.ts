@@ -37,11 +37,22 @@ export class AuthService {
   }
 
   async register(input: { name?: unknown; email?: unknown; password?: unknown }) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new BadRequestException('Revisa los datos del registro e inténtalo de nuevo.');
+    }
+    const extra = Object.keys(input).find((key) => !['name', 'email', 'password'].includes(key));
+    if (extra) throw new BadRequestException('Hay un dato que no reconocemos en el registro. Revisa el formulario.');
     const name = typeof input.name === 'string' ? input.name.trim() : '';
     const email = this.normalizeEmail(input.email);
     const password = typeof input.password === 'string' ? input.password : '';
     if (!name || name.length < 2 || name.length > 80) {
       throw new BadRequestException('Escribe un nombre de entre 2 y 80 caracteres.');
+    }
+    if (Array.from(name).some((character) => {
+      const codePoint = character.codePointAt(0) ?? 0;
+      return codePoint < 32 || codePoint === 127;
+    })) {
+      throw new BadRequestException('Revisa el nombre; contiene caracteres que no podemos guardar.');
     }
     if (!this.validEmail(email)) throw new BadRequestException('Escribe un correo válido.');
     if (password.length < 10 || password.length > 128) {
@@ -67,6 +78,11 @@ export class AuthService {
   }
 
   async login(input: { email?: unknown; password?: unknown }) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new UnauthorizedException('Correo o contraseña incorrectos.');
+    }
+    const extra = Object.keys(input).find((key) => !['email', 'password'].includes(key));
+    if (extra) throw new UnauthorizedException('Correo o contraseña incorrectos.');
     const email = this.normalizeEmail(input.email);
     const password = typeof input.password === 'string' ? input.password : '';
     if (!this.validEmail(email) || password.length === 0 || password.length > 128) {
@@ -98,6 +114,22 @@ export class AuthService {
     return `${body}.${signature}`;
   }
 
+  createGmailToken(user: PublicUser) {
+    const now = Math.floor(Date.now() / 1000);
+    const header = this.base64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+    const payload = this.base64url(JSON.stringify({
+      sub: user.id,
+      email: user.email,
+      scope: 'gmail:send-guide',
+      aud: 'swira-gmail',
+      iat: now,
+      exp: now + 120,
+    }));
+    const body = `${header}.${payload}`;
+    const signature = createHmac('sha256', this.jwtSecret).update(body).digest('base64url');
+    return `${body}.${signature}`;
+  }
+
   get tokenLifetimeSeconds() {
     return TOKEN_LIFETIME_SECONDS;
   }
@@ -123,15 +155,23 @@ export class AuthService {
 
   private verifyToken(token: string): { sub: string } | null {
     const parts = token.split('.');
-    if (parts.length !== 3) return null;
+    if (parts.length !== 3 || token.length > 4096) return null;
     const [header, payload, signature] = parts;
     try {
       const parsedHeader = JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
       const parsedPayload = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
         sub?: string;
         exp?: number;
+        iat?: number;
+        aud?: string;
+        scope?: string;
       };
-      if (parsedHeader.alg !== 'HS256' || !parsedPayload.sub || !parsedPayload.exp) return null;
+      if (parsedHeader.alg !== 'HS256' || parsedHeader.typ !== 'JWT'
+        || typeof parsedPayload.sub !== 'string' || !/^[a-f\d]{24}$/i.test(parsedPayload.sub)
+        || typeof parsedPayload.exp !== 'number' || !Number.isFinite(parsedPayload.exp)
+        || typeof parsedPayload.iat !== 'number' || !Number.isFinite(parsedPayload.iat)
+        || parsedPayload.iat > Math.floor(Date.now() / 1000) + 30
+        || parsedPayload.aud !== undefined || parsedPayload.scope !== undefined) return null;
       const expected = createHmac('sha256', this.jwtSecret)
         .update(`${header}.${payload}`)
         .digest();

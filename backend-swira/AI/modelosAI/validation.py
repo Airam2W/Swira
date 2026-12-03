@@ -24,13 +24,27 @@ EXPERT_BEHAVIORAL = {**BEHAVIORAL_REQUEST, "BMI": (12, 98)}
 INTEGER_FIELDS = {"edad", "sexo_Hombre", "sexo_Mujer", "PhysActivity", "Smoker", "HighBP",
                   "Fruits", "Sex", "Age", "Veggies", "HvyAlcoholConsump", "DiffWalk",
                   "MentHlth", "AnyHealthcare", "NoDocbcCost", "Education", "Income"}
+FIELD_LABELS = {
+    "edad": "la edad", "Peso": "el peso", "Estatura": "la estatura", "imc": "el índice de masa corporal",
+    "glu_suero": "la glucosa en ayunas", "hb1ac": "la hemoglobina A1C", "insulina": "la insulina",
+    "trig": "los triglicéridos", "col_hdl": "el colesterol HDL", "col_ldl": "el colesterol LDL",
+    "ac_urico": "el ácido úrico", "sexo_Hombre": "la respuesta de sexo masculino",
+    "sexo_Mujer": "la respuesta de sexo femenino", "PhysActivity": "la actividad física",
+    "Smoker": "el antecedente de tabaquismo", "HighBP": "la presión arterial alta",
+    "Fruits": "el consumo de frutas", "BMI": "el índice de masa corporal", "Sex": "el sexo",
+    "Age": "el grupo de edad", "Veggies": "el consumo de verduras",
+    "HvyAlcoholConsump": "el consumo frecuente de alcohol", "DiffWalk": "la dificultad para caminar",
+    "MentHlth": "los días de salud mental", "AnyHealthcare": "el acceso a servicios de salud",
+    "NoDocbcCost": "la atención médica pospuesta por costo", "Education": "el nivel educativo",
+    "Income": "el rango de ingresos",
+}
 
 def validate_feature_object(value, schema, label):
     if not isinstance(value, dict):
-        return None, f"{label}: envía un objeto con los datos solicitados."
+        return None, f"En {label}, envía la información en el formato solicitado."
     extra = [key for key in value if key not in schema]
     if extra:
-        return None, f"El campo {extra[0]} no forma parte de los datos aceptados."
+        return None, f"Hay un dato no reconocido en {label}. Revisa la información enviada."
     cleaned = {}
     for key, (minimum, maximum) in schema.items():
         raw = value.get(key)
@@ -38,13 +52,13 @@ def validate_feature_object(value, schema, label):
             cleaned[key] = None
             continue
         if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
-            return None, f"El campo {key} debe ser un número válido o null."
+            return None, f"{FIELD_LABELS.get(key, 'Este dato').capitalize()} debe ser un número válido o quedar sin respuesta."
         if raw < minimum or raw > maximum:
-            return None, f"El campo {key} debe estar entre {minimum} y {maximum}."
+            return None, f"Revisa {FIELD_LABELS.get(key, 'este dato')}; el valor debe estar entre {minimum} y {maximum}."
         if key in INTEGER_FIELDS and not float(raw).is_integer():
-            return None, f"El campo {key} debe ser un número entero."
+            return None, f"{FIELD_LABELS.get(key, 'Este dato').capitalize()} debe ser un número entero."
         if minimum == 0 and maximum == 1 and raw not in (0, 1):
-            return None, f"El campo {key} solo acepta 0, 1 o null."
+            return None, f"{FIELD_LABELS.get(key, 'Este dato').capitalize()} debe corresponder a una opción disponible."
         cleaned[key] = raw
     return cleaned, None
 

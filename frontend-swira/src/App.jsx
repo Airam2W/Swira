@@ -14,6 +14,7 @@ const appBase = import.meta.env.BASE_URL.replace(/\/$/, "");
 const apiUrl = (
   import.meta.env.VITE_BACKEND_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
+const gmailApiUrl = (import.meta.env.VITE_GMAIL_SERVICE_URL || "http://localhost:4000").replace(/\/$/, "");
 
 function appPath(path) {
   const [pathname, query] = path.split("?");
@@ -100,6 +101,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const [contactStatus, setContactStatus] = useState("");
+  const [contactLoading, setContactLoading] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const t = messages[lang];
   const route = useSyncExternalStore(subscribeToRoute, currentRoute, () => "/");
@@ -209,6 +211,8 @@ useEffect(() => {
       if (!response.ok) {
         const message = response.status === 409
           ? t.auth.emailExists
+          : response.status === 429
+            ? t.auth.rateLimited
           : response.status === 400
             ? t.auth.invalidData
             : response.status === 401 && authMode === "login"
@@ -220,7 +224,7 @@ useEffect(() => {
       setAuthMode(null);
       navigate("/panel");
     } catch (error) {
-      const localizedMessages = [t.auth.emailExists, t.auth.invalidData, t.auth.invalidCredentials];
+      const localizedMessages = [t.auth.emailExists, t.auth.invalidData, t.auth.invalidCredentials, t.auth.rateLimited];
       setAuthError(localizedMessages.includes(error.message) ? error.message : t.auth.error);
     } finally {
       setAuthLoading(false);
@@ -236,15 +240,36 @@ useEffect(() => {
     window.location.replace(appPath("/"));
   }
 
-  function prepareContactMessage(event) {
+  async function prepareContactMessage(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const content = new FormData(form).get("message");
+    const values = new FormData(form);
+    const content = values.get("message");
     if (typeof content !== "string" || !content.trim()) {
       setContactStatus(t.about.messageRequired);
       return;
     }
-    setContactStatus(t.about.draftReady);
+    setContactLoading(true);
+    setContactStatus("");
+    try {
+      const response = await fetch(`${gmailApiUrl}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.get("name"),
+          email: values.get("email"),
+          message: content.trim(),
+          language: lang,
+        }),
+      });
+      if (!response.ok) throw new Error(response.status === 429 ? t.about.rateLimited : t.about.sendError);
+      setContactStatus(t.about.sent);
+      form.reset();
+    } catch (error) {
+      setContactStatus([t.about.sendError, t.about.rateLimited].includes(error.message) ? error.message : t.about.sendError);
+    } finally {
+      setContactLoading(false);
+    }
   }
 
   function openAuth(mode) {
@@ -284,6 +309,7 @@ useEffect(() => {
       <ResultsPage
         key={profileId}
         apiUrl={apiUrl}
+        gmailApiUrl={gmailApiUrl}
         profileId={profileId}
         user={user}
         lang={lang}
@@ -579,7 +605,6 @@ useEffect(() => {
               className="contact-form"
               onSubmit={prepareContactMessage}
               data-recipient="airam2ww@gmail.com"
-              data-subject="Mensaje de contacto de Swira"
             >
               <label>
                 {t.about.nameLabel}
@@ -588,6 +613,7 @@ useEffect(() => {
                   type="text"
                   autoComplete="name"
                   maxLength="80"
+                  disabled={contactLoading}
                   placeholder={t.about.namePlaceholder}
                 />
               </label>
@@ -599,6 +625,7 @@ useEffect(() => {
                   autoComplete="email"
                   maxLength="254"
                   placeholder={t.about.emailPlaceholder}
+                  disabled={contactLoading}
                 />
               </label>
               <label className="contact-message-field">
@@ -609,6 +636,8 @@ useEffect(() => {
                   maxLength="3000"
                   placeholder={t.about.messagePlaceholder}
                   required
+                  minLength="2"
+                  disabled={contactLoading}
                 />
               </label>
               {contactStatus && (
@@ -619,9 +648,10 @@ useEffect(() => {
               <button
                 className="button button-primary contact-submit"
                 type="submit"
+                disabled={contactLoading}
               >
-                {t.about.submit}
-                <Icon name="arrow" size={16} />
+                {contactLoading ? t.about.sending : t.about.submit}
+                {!contactLoading && <Icon name="arrow" size={16} />}
               </button>
               <small className="contact-note">{t.about.note}</small>
             </form>
