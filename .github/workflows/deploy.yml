@@ -90,7 +90,7 @@ jobs:
         run: npm run build
         env:
           VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'http://localhost:3000' }}
-          VITE_GMAIL_CLIENT_ID: ${{ secrets.VITE_GMAIL_SERVICE_URL || 'http://localhost:4000' }}
+          VITE_GMAIL_SERVICE_URL: ${{ secrets.VITE_GMAIL_SERVICE_URL || 'http://localhost:4001' }}
 
       - name: Subir artefacto para GitHub Pages
         uses: actions/upload-pages-artifact@v3
