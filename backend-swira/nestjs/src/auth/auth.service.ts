@@ -59,6 +59,10 @@ export class AuthService {
       throw new BadRequestException('La contraseña debe tener entre 10 y 128 caracteres.');
     }
 
+    const existingUser = await this.users.findOne({ email })
+      .collation({ locale: 'en', strength: 2 }).select('_id');
+    if (existingUser) throw new ConflictException('Ya existe una cuenta con ese correo.');
+
     const salt = randomBytes(16);
     const derivedKey = (await scrypt(password, salt, 64)) as Buffer;
     try {
@@ -77,18 +81,20 @@ export class AuthService {
     }
   }
 
-  async login(input: { email?: unknown; password?: unknown }) {
+  async login(input: unknown) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
     }
-    const extra = Object.keys(input).find((key) => !['email', 'password'].includes(key));
+    const body = input as Record<string, unknown>;
+    const extra = Object.keys(body).find((key) => !['email', 'password'].includes(key));
     if (extra) throw new UnauthorizedException('Correo o contraseña incorrectos.');
-    const email = this.normalizeEmail(input.email);
-    const password = typeof input.password === 'string' ? input.password : '';
+    const email = this.normalizeEmail(body.email);
+    const password = typeof body.password === 'string' ? body.password : '';
     if (!this.validEmail(email) || password.length === 0 || password.length > 128) {
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
     }
-    const user = await this.users.findOne({ email }).select('+passwordHash');
+    const user = await this.users.findOne({ email })
+      .collation({ locale: 'en', strength: 2 }).select('+passwordHash');
     if (!user || !(await this.verifyPassword(password, user.passwordHash))) {
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
     }

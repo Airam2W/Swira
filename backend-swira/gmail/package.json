@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/auth.js && node --check src/mail.js && node --check src/templates.js"
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/auth.js && node --check src/mail.js && node --check src/templates.js && node --check test/server.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

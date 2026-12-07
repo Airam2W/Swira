@@ -202,7 +202,7 @@ useEffect(() => {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.get("name"),
+          ...(authMode === "register" ? { name: form.get("name") } : {}),
           email: form.get("email"),
           password: form.get("password"),
         }),
